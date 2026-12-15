@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import Movie from '../models/movie';
+import Review, { getRatingStats } from '../models/review';
 import { canModify } from '../middleware/auth';
 import { pick } from '../utils';
 
@@ -25,7 +26,7 @@ export async function listMovies(req: Request, res: Response) {
 export async function getMovie(req: Request, res: Response) {
   const movie = await Movie.findById(req.params.id);
   if (!movie) return res.status(404).json({ message: 'Movie not found' });
-  res.json(movie);
+  res.json({ ...movie.toJSON(), ...(await getRatingStats(movie._id)) });
 }
 
 export async function createMovie(req: Request, res: Response) {
@@ -45,6 +46,7 @@ export async function deleteMovie(req: Request, res: Response) {
   const movie = await Movie.findById(req.params.id);
   if (!movie) return res.status(404).json({ message: 'Movie not found' });
   if (!canModify(req.user!, movie.createdBy)) return res.status(403).json({ message: 'Not your movie' });
+  await Review.deleteMany({ movie: movie._id });
   await movie.deleteOne();
   res.status(204).end();
 }
