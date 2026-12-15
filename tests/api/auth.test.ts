@@ -55,6 +55,7 @@ describe('POST /auth/login', () => {
     expect(res.status).toBe(200);
     expect(res.body.token).toEqual(expect.any(String));
     expect(res.body.user.email).toBe(alice.email);
+    expect(res.body.user.password).toBeUndefined();
   });
 
   it('returns 401 for a wrong password', async () => {
@@ -66,4 +67,9 @@ describe('POST /auth/login', () => {
     const res = await request(app).post('/auth/login').send({ email: 'nobody@test.com', password: 'secret123' });
     expect(res.status).toBe(401);
   });
+});
+
+it('answers malformed JSON with 400, not 500', async () => {
+  const res = await request(app).post('/auth/login').set('Content-Type', 'application/json').send('{"email":');
+  expect(res.status).toBe(400);
 });
