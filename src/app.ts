@@ -1,11 +1,13 @@
 import express from 'express';
 import authRoutes from './routes/auth';
+import movieRoutes from './routes/movies';
 import { errorHandler } from './middleware/errors';
 
 const app = express();
 app.use(express.json());
 
 app.use('/auth', authRoutes);
+app.use('/movies', movieRoutes);
 
 app.use((_req, res) => { res.status(404).json({ message: 'Not found' }); });
 app.use(errorHandler);

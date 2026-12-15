@@ -1,3 +1,4 @@
+import { Types } from 'mongoose';
 import Movie from '../../src/models/movie';
 import { connectDb, clearDb, closeDb } from '../db';
 
@@ -5,7 +6,7 @@ beforeAll(connectDb);
 beforeEach(clearDb);
 afterAll(closeDb);
 
-const valid = { title: 'Inception', year: 2010, genre: 'Sci-Fi', director: 'Christopher Nolan' };
+const valid = { title: 'Inception', year: 2010, genre: 'Sci-Fi', director: 'Christopher Nolan', createdBy: new Types.ObjectId() };
 
 describe('Movie model', () => {
   it('saves a valid movie with default empty actors', async () => {
